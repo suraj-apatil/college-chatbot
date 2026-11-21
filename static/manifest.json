@@ -1,0 +1,26 @@
+{
+  "name": "S.E.A College Official Assistant",
+  "short_name": "SEACET Bot",
+  "description": "Official AI Assistant for S.E.A College of Engineering and Technology, Bengaluru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#123c35",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/static/sea-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/sea-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
