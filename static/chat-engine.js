@@ -25,12 +25,10 @@
     var DEEP_QUERY_PATTERN = /\b(?:deep|deeply|detail|detailed|details|elaborate|explain|complete|full|everything|in-depth|more)\b/i;
 
     var UNKNOWN_COLLEGE_ANSWER =
-        "No information available. For confirmed details, please contact the college at +91 7353945999 or " +
-        "080 25613418, or visit https://seacet.edu.in.";
+        "I don't have that information. Contact the college at +91 7353945999 or 080 25613418.";
 
     var OUT_OF_SCOPE_ANSWER =
-        "No information available. I am the official S.E.A. College assistant and can only assist with " +
-        "SEACET courses, admissions, campus facilities, and contact details.";
+        "I can help with S.E.A. College courses, admissions, facilities, and contact details.";
 
     var COLLEGE_IMAGES = {
         building: {
@@ -292,6 +290,54 @@
         return DEEP_QUERY_PATTERN.test(text || '');
     }
 
+    function cleanAnswer(answer) {
+        var replacements = [
+            [/Programs listed on the college website include /i, 'Programs include '],
+            [/The college website lists these programs: /i, 'Programs offered: '],
+            [/The college website currently announces admissions for the /i, 'Admissions for the '],
+            [/The official website currently announces admissions for the /i, 'Admissions for the '],
+            [/The college website says /i, ''],
+            [/The official (?:SEACET )?website does not publish a current fee schedule\. Current fee amounts were not available in the college information checked\./i, "Current fees aren't available."],
+            [/Current fee amounts were not available in the college information checked\./i, "Current fees aren't available."],
+            [/Current college timings were not listed in the college information checked\./i, "College timings aren't available."],
+            [/No general college office or class timetable is published on the official SEACET website\./i, "College hours aren't listed."],
+            [/The college website describes its placement support and placement track record\./i, 'SEACET offers placement support.'],
+            [/The governing-council page currently lists Dr Yogesh G\.S as Principal and Member Secretary\. Some older homepage, alumni and event pages still show Dr B\. Venkata Narayana as Principal\. Because the website contains conflicting records, please confirm the current principal through the college office: \+91 7353945999\./i, 'Dr Yogesh G.S is the Principal. Confirm with the college office at +91 7353945999.'],
+            [/The governing-council page currently lists Dr Yogesh G\.S as Principal/i, 'Dr Yogesh G.S is the Principal'],
+            [/The governing-council page lists Dr Yogesh G\.S as Principal/i, 'Dr Yogesh G.S is the Principal'],
+            [/Dr Chidananda Prasad is listed as Placement Director on the official governing-council page:.*/i, 'Dr Chidananda Prasad is the Placement Director.'],
+            [/The official homepage currently publishes these HODs: /i, 'HODs include: '],
+            [/The governing-council page lists Dr Pradeep Kumar N\.S as HOD ECE\./i, ''],
+            [/Please contact the college to confirm current department leadership because some older website sections appear stale\./i, 'Confirm current department heads with the college.'],
+            [/The official library page describes a /i, 'The library has a '],
+            [/The website displays NAAC, ISO and IQAC information, but it does not publish a clear current NAAC grade, CGPA or validity period\./i, "SEACET has NAAC, ISO and IQAC information, but its current NAAC grade and validity period aren't specified."],
+            [/The official SEACET website does not publish a current quota-wise fee schedule or scholarship table\./i, "Current fee and scholarship details aren't available."],
+            [/SEACET states that it /i, 'SEACET '],
+            [/Campus features shared by the college include /i, 'Campus features include '],
+            [/Department pages mention companies including /i, 'Companies include '],
+            [/Numerical placement summaries found on public directories should be verified directly with the college before use\./i, 'Ask the college for current placement statistics.'],
+            [/The hostel information describes /i, 'Hostels include '],
+            [/The college lists annual approved intakes as: /i, 'Annual approved intakes: '],
+            [/The listed approved intake is /i, 'Approved intake: '],
+            [/SEACET lists one girls' hostel and two boys' hostels/i, "SEACET has one girls' hostel and two boys' hostels"],
+            [/SEACET lists a B\.E\. program in/i, 'SEACET offers a B.E. program in'],
+            [/S\.E\.A College of Engineering and Technology also lists a B\.E\. program in/i, 'S.E.A College of Engineering and Technology offers a B.E. program in'],
+            [/Dr Usha Desai is listed as Dean R&D and SIH SPOC\./i, 'Dr Usha Desai is Dean R&D and SIH SPOC.'],
+            [/Please contact admissions at (\+91 7353945999 or 080 25613418) for the latest tuition, university and quota-wise fee details\./i, 'Call admissions at $1.'],
+            [/Please contact the college for the latest fee structure at (\+91 7353945999 or 080 25613418)\./i, 'Call admissions at $1.'],
+            [/\s+(?:See|Details):\s*https?:\/\/\S+/i, '']
+        ];
+        answer = answer.replace(/\s*\(ask in deep[^)]*\)/gi, '');
+        for (var i = 0; i < replacements.length; i++) {
+            answer = answer.replace(replacements[i][0], replacements[i][1]);
+        }
+        answer = answer.replace(/\s+(?:official )?website:\s*https?:\/\/\S+\.?/i, '');
+        answer = answer.replace(/\s+(?:official )?(?:department )?page:\s*https?:\/\/\S+\.?/i, '');
+        answer = answer.replace(/\s+contact page:\s*https?:\/\/\S+\.?/i, '');
+        answer = answer.replace(/College hours aren't listed\.\s*College timings aren't available\./i, "College hours aren't listed.");
+        return answer.replace(/\s+/g, ' ').trim();
+    }
+
     function normalizeWords(text) {
         if (!text || typeof text !== 'string') return new Set();
         var matches = text.toLowerCase().match(/[a-z]+/g) || [];
@@ -368,19 +414,10 @@
         }
 
         if (hasIntersection(words, COMPARISON_TERMS) && hasIntersection(words, COURSE_TERMS)) {
-            var courses = getAnswer(isDeep ? 'courses in deep' : 'courses');
-            var coursePrefix = 'The college website lists these programs: ';
-            if (courses.startsWith(coursePrefix)) {
-                courses = courses.slice(coursePrefix.length);
-            }
-            var prefix2 = 'The college website lists these programs: ';
-            if (courses.indexOf('(Ask in deep') !== -1) {
-                courses = courses.split('(Ask in deep')[0].trim();
-            }
+            var courses = cleanAnswer(getAnswer(isDeep ? 'courses in deep' : 'courses'));
             return (
-                "There isn't one best branch for everyone; the right choice depends " +
-                "on your interests and goals. Here are the programs listed by the " +
-                "college:\n\n" +
+                "There is no single best branch; it depends on your interests. " +
+                "Programs include:\n\n" +
                 courses
             );
         }
@@ -389,10 +426,18 @@
         for (var i = 0; i < FAQS.length; i++) {
             var item = FAQS[i];
             var keywordList = normalizeWords(item.keywords);
-            var score = countIntersection(keywordList, words);
+            var matchedWords = [];
+            keywordList.forEach(function(word) {
+                if (words.has(word)) matchedWords.push(word);
+            });
+            var score = matchedWords.length;
             if (score > 0) {
                 var chosen = isDeep ? item.answer : (item.short_answer || item.answer);
-                scoredAnswers.push({ score: score, answer: chosen });
+                scoredAnswers.push({
+                    score: score,
+                    matchedWords: matchedWords,
+                    answer: chosen
+                });
             }
         }
 
@@ -404,12 +449,20 @@
                 }
             }
             var matchedAnswers = [];
+            var coveredWords = new Set();
             for (var k = 0; k < scoredAnswers.length; k++) {
-                if (scoredAnswers[k].score === bestScore && matchedAnswers.indexOf(scoredAnswers[k].answer) === -1) {
-                    matchedAnswers.push(scoredAnswers[k].answer);
+                var result = scoredAnswers[k];
+                var overlapsPrevious = result.matchedWords.some(function(word) {
+                    return coveredWords.has(word);
+                });
+                if (result.score === bestScore && !overlapsPrevious && matchedAnswers.indexOf(result.answer) === -1) {
+                    matchedAnswers.push(result.answer);
+                    result.matchedWords.forEach(function(word) {
+                        coveredWords.add(word);
+                    });
                 }
             }
-            return matchedAnswers.join('\n\n');
+            return matchedAnswers.map(cleanAnswer).join('\n\n');
         }
 
         if (COLLEGE_CONTEXT_PATTERN.test(question) || COLLEGE_REFERENCE_PATTERN.test(question)) {
@@ -428,7 +481,7 @@
         }
         if (isImageRequest(question)) {
             return {
-                answer: 'Here are images from the official SEACET website. Select a photo to open the original.',
+                answer: 'Here are the requested college photos.',
                 images: getCollegeImages(question)
             };
         }

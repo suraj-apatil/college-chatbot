@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-    <meta name="theme-color" content="#123c35">
+    <meta name="theme-color" content="#123b72">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -23,9 +23,77 @@
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='sea-logo.png') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='sea-logo.png') }}">
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-    <script src="{{ url_for('static', filename='chat-engine.js') }}"></script>
+    <link rel="preload" as="style"
+          href="{{ url_for('static', filename='style.css') }}"
+          onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    </noscript>
+    <style>
+        .launch-screen {
+            position: fixed;
+            z-index: 100;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            background: #fff;
+            transition: opacity 350ms ease, visibility 350ms ease;
+        }
+
+        .launch-screen-hidden {
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .launch-screen img {
+            width: 112px;
+            height: 112px;
+            padding: 8px;
+            border: 1px solid #dce8df;
+            border-radius: 28px;
+            object-fit: contain;
+            box-shadow: 0 16px 45px #17372b18;
+        }
+
+        .launch-screen p {
+            margin: 18px 0 12px;
+            color: #123c35;
+            font: 750 18px "Segoe UI", Arial, sans-serif;
+        }
+
+        .launch-loader {
+            display: flex;
+            gap: 7px;
+        }
+
+        .launch-loader span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #5d806f;
+            animation: typing-bounce 900ms infinite ease-in-out;
+        }
+
+        .launch-loader span:nth-child(2) {
+            animation-delay: 120ms;
+        }
+
+        .launch-loader span:nth-child(3) {
+            animation-delay: 240ms;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .launch-screen,
+            .launch-loader span {
+                transition: none;
+                animation: none;
+            }
+        }
+    </style>
+    <script defer src="{{ url_for('static', filename='chat-engine.js') }}"></script>
 </head>
 <body>
 <div id="launch-screen" class="launch-screen" role="status" aria-label="Loading SEACET Assistant">
@@ -58,7 +126,7 @@
         </div>
         <nav class="sidebar-links" aria-label="College resources">
             <a href="https://seacet.edu.in" target="_blank" rel="noopener noreferrer">
-                <span>Official website</span>
+                <span>College home</span>
                 <span class="ext-arrow">&rarr;</span>
             </a>
             <a href="https://seacet.edu.in/admissions.html" target="_blank" rel="noopener noreferrer">
@@ -73,6 +141,10 @@
                 <span>Apply online portal</span>
                 <span class="ext-arrow">&rarr;</span>
             </a>
+            <button type="button" class="feedback-menu-btn" aria-haspopup="dialog">
+                <span>Feedback &amp; rating</span>
+                <span class="ext-arrow" aria-hidden="true">&rarr;</span>
+            </button>
         </nav>
     </aside>
     <section class="chat-card" aria-label="College enquiry assistant">
@@ -123,7 +195,7 @@
                 </div>
                 <nav class="mobile-drawer-links" aria-label="College links">
                     <a href="https://seacet.edu.in" target="_blank" rel="noopener noreferrer">
-                        <span>Official website</span>
+                        <span>College home</span>
                         <span class="ext-arrow">&rarr;</span>
                     </a>
                     <a href="https://seacet.edu.in/admissions.html" target="_blank" rel="noopener noreferrer">
@@ -138,6 +210,10 @@
                         <span>Apply online portal</span>
                         <span class="ext-arrow">&rarr;</span>
                     </a>
+                    <button type="button" class="feedback-menu-btn" aria-haspopup="dialog">
+                        <span>Feedback &amp; rating</span>
+                        <span class="ext-arrow" aria-hidden="true">&rarr;</span>
+                    </button>
                 </nav>
             </div>
         </div>
@@ -186,23 +262,20 @@
         </form>
 
         <footer class="chat-footer">
-            <button type="button" id="voice-replies" class="voice-badge-btn"
-                    aria-pressed="true" title="Turn speech audio output on or off">
-                <span class="voice-icon-wrap" aria-hidden="true">
-                    <svg class="icon-speaker-on" viewBox="0 0 24 24" width="16" height="16">
-                        <path d="M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    </svg>
-                    <svg class="icon-speaker-off" viewBox="0 0 24 24" width="16" height="16" style="display:none;">
-                        <path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    </svg>
+            <button type="button" id="voice-replies" class="voice-toggle"
+                    role="switch" aria-checked="true" aria-label="Voice output"
+                    title="Turn spoken replies on or off">
+                <span>Voice</span>
+                <span class="voice-toggle-track" aria-hidden="true">
+                    <span class="voice-toggle-thumb"></span>
                 </span>
-                <span class="voice-btn-text">Voice Output: <strong id="voice-label-state">ON</strong></span>
+                <span id="voice-label-state" class="voice-toggle-state">On</span>
             </button>
             <div class="footer-meta">
                 <span class="vtu-tag">VTU Affiliated • AICTE Approved</span>
                 <nav class="footer-links" aria-label="College links">
                     <a href="https://seacet.edu.in" target="_blank"
-                       rel="noopener noreferrer">Official website</a>
+                       rel="noopener noreferrer">College home</a>
                     <a href="https://seacet.edu.in/contact-us.html" target="_blank"
                        rel="noopener noreferrer">Contact</a>
                 </nav>
@@ -210,15 +283,6 @@
         </footer>
     </section>
 </main>
-
-<!-- Floating Feedback Button in Corner -->
-<button type="button" id="feedback-toggle-btn" class="feedback-floating-btn"
-        aria-label="Open feedback form" title="Give feedback & rating">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
-    </svg>
-    <span>Feedback</span>
-</button>
 
 <!-- Accessible Feedback Modal Dialog with 5-Star Rating -->
 <div id="feedback-modal" class="feedback-modal" hidden role="dialog" aria-modal="true" aria-labelledby="feedback-title">
@@ -297,8 +361,6 @@ const sendButton = document.getElementById("send-button");
 const voiceStatus = document.getElementById("voice-status");
 const voiceRepliesButton = document.getElementById("voice-replies");
 const voiceLabelState = document.getElementById("voice-label-state");
-const iconSpeakerOn = document.querySelector(".icon-speaker-on");
-const iconSpeakerOff = document.querySelector(".icon-speaker-off");
 const mobileMenuBtn = document.getElementById("mobile-menu-btn");
 const mobileDrawer = document.getElementById("mobile-drawer");
 const drawerBackdrop = document.getElementById("mobile-drawer-backdrop");
@@ -307,7 +369,7 @@ const mobileNewChat = document.getElementById("mobile-new-chat");
 const newChatBtn = document.getElementById("new-chat");
 
 // Feedback Modal elements
-const feedbackToggleBtn = document.getElementById("feedback-toggle-btn");
+const feedbackMenuButtons = document.querySelectorAll(".feedback-menu-btn");
 const feedbackModal = document.getElementById("feedback-modal");
 const feedbackBackdrop = document.getElementById("feedback-backdrop");
 const feedbackCloseBtn = document.getElementById("feedback-close-btn");
@@ -451,7 +513,7 @@ function addImageGallery(images) {
     source.href = "https://seacet.edu.in/gallery.html";
     source.target = "_blank";
     source.rel = "noopener noreferrer";
-    source.textContent = "Photos from the official SEACET gallery";
+    source.textContent = "More campus photos";
     gallery.appendChild(source);
 
     chatbox.appendChild(gallery);
@@ -663,14 +725,10 @@ micButton.addEventListener("click", function() {
 // Published App Voice Output Toggle Button Handler
 voiceRepliesButton.addEventListener("click", function() {
     speakReplies = !speakReplies;
-    voiceRepliesButton.setAttribute("aria-pressed", String(speakReplies));
+    voiceRepliesButton.setAttribute("aria-checked", String(speakReplies));
     voiceRepliesButton.classList.toggle("off", !speakReplies);
     if (voiceLabelState) {
-        voiceLabelState.textContent = speakReplies ? "ON" : "OFF";
-    }
-    if (iconSpeakerOn && iconSpeakerOff) {
-        iconSpeakerOn.style.display = speakReplies ? "inline-block" : "none";
-        iconSpeakerOff.style.display = speakReplies ? "none" : "inline-block";
+        voiceLabelState.textContent = speakReplies ? "On" : "Off";
     }
     if (!speakReplies && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -701,18 +759,12 @@ function hideLaunchScreen() {
     }
 }
 
-const launchScreenEl = document.getElementById("launch-screen");
-if (launchScreenEl) {
-    launchScreenEl.addEventListener("click", hideLaunchScreen);
-}
-
 if (document.readyState === "complete") {
-    window.setTimeout(hideLaunchScreen, 350);
+    window.setTimeout(hideLaunchScreen, 180);
 } else {
     window.addEventListener("load", function() {
-        window.setTimeout(hideLaunchScreen, 350);
-    });
-    window.setTimeout(hideLaunchScreen, 1200);
+        window.setTimeout(hideLaunchScreen, 180);
+    }, {once: true});
 }
 
 // ----------------- Feedback Modal Logic -----------------
@@ -762,7 +814,12 @@ function closeFeedbackModal() {
     feedbackStatus.textContent = "";
 }
 
-if (feedbackToggleBtn) feedbackToggleBtn.addEventListener("click", openFeedbackModal);
+feedbackMenuButtons.forEach(function(button) {
+    button.addEventListener("click", function() {
+        toggleMobileDrawer(false);
+        openFeedbackModal();
+    });
+});
 if (feedbackCloseBtn) feedbackCloseBtn.addEventListener("click", closeFeedbackModal);
 if (feedbackCancelBtn) feedbackCancelBtn.addEventListener("click", closeFeedbackModal);
 if (feedbackBackdrop) feedbackBackdrop.addEventListener("click", closeFeedbackModal);

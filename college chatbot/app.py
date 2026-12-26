@@ -275,13 +275,182 @@ DEEP_QUERY_PATTERN = re.compile(
 
 def is_deep_request(text):
     return DEEP_QUERY_PATTERN.search(text or "") is not None
+
+
+def clean_answer(answer):
+    answer = re.sub(r"\s*\(ask in deep[^)]*\)", "", answer, flags=re.IGNORECASE)
+    replacements = (
+        (
+            r"Programs listed on the college website include ",
+            "Programs include "
+        ),
+        (
+            r"The college website lists these programs: ",
+            "Programs offered: "
+        ),
+        (
+            r"The college website currently announces admissions for the ",
+            "Admissions for the "
+        ),
+        (
+            r"The official website currently announces admissions for the ",
+            "Admissions for the "
+        ),
+        (r"The college website says ", ""),
+        (
+            r"The official (?:SEACET )?website does not publish a current fee schedule\. "
+            r"Current fee amounts were not available in the college information checked\.",
+            "Current fees aren't available."
+        ),
+        (
+            r"Current fee amounts were not available in the college information checked\.",
+            "Current fees aren't available."
+        ),
+        (
+            r"Current college timings were not listed in the college information checked\.",
+            "College timings aren't available."
+        ),
+        (
+            r"No general college office or class timetable is published on the official SEACET website\.",
+            "College hours aren't listed."
+        ),
+        (
+            r"The college website describes its placement support and placement track record\.",
+            "SEACET offers placement support."
+        ),
+        (
+            r"The governing-council page currently lists Dr Yogesh G\.S as Principal and Member Secretary\. "
+            r"Some older homepage, alumni and event pages still show Dr B\. Venkata Narayana as Principal\. "
+            r"Because the website contains conflicting records, please confirm the current principal through "
+            r"the college office: \+91 7353945999\.",
+            "Dr Yogesh G.S is the Principal. Confirm with the college office at +91 7353945999."
+        ),
+        (
+            r"The governing-council page currently lists Dr Yogesh G\.S as Principal",
+            "Dr Yogesh G.S is the Principal"
+        ),
+        (
+            r"The governing-council page lists Dr Yogesh G\.S as Principal",
+            "Dr Yogesh G.S is the Principal"
+        ),
+        (
+            r"Dr Chidananda Prasad is listed as Placement Director on the official governing-council page:.*",
+            "Dr Chidananda Prasad is the Placement Director."
+        ),
+        (
+            r"The official homepage currently publishes these HODs: ",
+            "HODs include: "
+        ),
+        (
+            r"The governing-council page lists Dr Pradeep Kumar N\.S as HOD ECE\.",
+            ""
+        ),
+        (
+            r"Please contact the college to confirm current department leadership because some older website sections appear stale\.",
+            "Confirm current department heads with the college."
+        ),
+        (
+            r"The official library page describes a ",
+            "The library has a "
+        ),
+        (
+            r"The website displays NAAC, ISO and IQAC information, but it does not publish a clear current NAAC grade, CGPA or validity period\.",
+            "SEACET has NAAC, ISO and IQAC information, but its current NAAC grade and validity period aren't specified."
+        ),
+        (
+            r"The official SEACET website does not publish a current quota-wise fee schedule or scholarship table\.",
+            "Current fee and scholarship details aren't available."
+        ),
+        (
+            r"SEACET states that it ",
+            "SEACET "
+        ),
+        (
+            r"Campus features shared by the college include ",
+            "Campus features include "
+        ),
+        (
+            r"Department pages mention companies including ",
+            "Companies include "
+        ),
+        (
+            r"Numerical placement summaries found on public directories should be verified directly with the college before use\.",
+            "Ask the college for current placement statistics."
+        ),
+        (
+            r"The hostel information describes ",
+            "Hostels include "
+        ),
+        (
+            r"The college lists annual approved intakes as: ",
+            "Annual approved intakes: "
+        ),
+        (
+            r"The listed approved intake is ",
+            "Approved intake: "
+        ),
+        (
+            r"SEACET lists one girls' hostel and two boys' hostels",
+            "SEACET has one girls' hostel and two boys' hostels"
+        ),
+        (
+            r"SEACET lists a B\.E\. program in",
+            "SEACET offers a B.E. program in"
+        ),
+        (
+            r"S\.E\.A College of Engineering and Technology also lists a B\.E\. program in",
+            "S.E.A College of Engineering and Technology offers a B.E. program in"
+        ),
+        (
+            r"Dr Usha Desai is listed as Dean R&D and SIH SPOC\.",
+            "Dr Usha Desai is Dean R&D and SIH SPOC."
+        ),
+        (
+            r"Please contact admissions at (\+91 7353945999 or 080 25613418) "
+            r"for the latest tuition, university and quota-wise fee details\.",
+            r"Call admissions at \1."
+        ),
+        (
+            r"Please contact the college for the latest fee structure at "
+            r"(\+91 7353945999 or 080 25613418)\.",
+            r"Call admissions at \1."
+        ),
+        (r"\s+(?:See|Details):\s*https?://\S+", "")
+    )
+    for pattern, replacement in replacements:
+        answer = re.sub(pattern, replacement, answer, count=1, flags=re.IGNORECASE)
+    answer = re.sub(
+        r"\s+(?:official )?website:\s*https?://\S+\.?",
+        "",
+        answer,
+        flags=re.IGNORECASE
+    )
+    answer = re.sub(
+        r"\s+(?:official )?(?:department )?page:\s*https?://\S+\.?",
+        "",
+        answer,
+        flags=re.IGNORECASE
+    )
+    answer = re.sub(
+        r"\s+contact page:\s*https?://\S+\.?",
+        "",
+        answer,
+        flags=re.IGNORECASE
+    )
+    answer = re.sub(
+        r"College hours aren't listed\.\s*College timings aren't available\.",
+        "College hours aren't listed.",
+        answer,
+        flags=re.IGNORECASE
+    )
+    return re.sub(r"\s+", " ", answer).strip()
+
+
 UNKNOWN_COLLEGE_ANSWER = (
-    "No information available. For confirmed details, please contact the college at +91 7353945999 or "
-    "080 25613418, or visit https://seacet.edu.in."
+    "I don't have that information. Contact the college at +91 7353945999 or 080 25613418."
 )
 OUT_OF_SCOPE_ANSWER = (
-    "No information available. I am the official S.E.A. College assistant and can only assist with "
-    "SEACET courses, admissions, campus facilities, and contact details."
+    "I can help with S.E.A. College courses, admissions, facilities, and contact details."
 )
 
 OFFICIAL_GALLERY_URL = "https://seacet.edu.in/gallery.html"
@@ -393,15 +562,10 @@ def get_answer(question):
 
     if words & COMPARISON_TERMS and words & COURSE_TERMS:
         courses = get_answer("courses in deep" if is_deep else "courses")
-        course_prefix = "The college website lists these programs: "
-        if courses.startswith(course_prefix):
-            courses = courses[len(course_prefix):]
-        if "(Ask in deep" in courses:
-            courses = courses.split("(Ask in deep")[0].strip()
+        courses = clean_answer(courses)
         return (
-            "There isn't one best branch for everyone; the right choice depends "
-            "on your interests and goals. Here are the programs listed by the "
-            "college:\n\n"
+            "There is no single best branch; it depends on your interests. "
+            "Programs include:\n\n"
             f"{courses}"
         )
 
@@ -415,18 +579,25 @@ def get_answer(question):
 
     for keywords, full_ans, short_ans in rows:
         keyword_list = normalize_words(keywords)
-        score = len(keyword_list & words)
+        matched_words = keyword_list & words
+        score = len(matched_words)
         if score > 0:
             chosen = full_ans if is_deep else (short_ans or full_ans)
-            scored_answers.append((score, chosen))
+            scored_answers.append((score, matched_words, chosen))
 
     if scored_answers:
-        best_score = max(score for score, _ in scored_answers)
+        best_score = max(score for score, _, _ in scored_answers)
         matched_answers = []
-        for score, answer in scored_answers:
-            if score == best_score and answer not in matched_answers:
+        covered_words = set()
+        for score, matched_words, answer in scored_answers:
+            if (
+                score == best_score
+                and not (matched_words & covered_words)
+                and answer not in matched_answers
+            ):
                 matched_answers.append(answer)
-        return "\n\n".join(matched_answers)
+                covered_words.update(matched_words)
+        return "\n\n".join(clean_answer(answer) for answer in matched_answers)
 
     if COLLEGE_CONTEXT_PATTERN.search(question) or COLLEGE_REFERENCE_PATTERN.search(question):
         return UNKNOWN_COLLEGE_ANSWER
@@ -513,7 +684,7 @@ def chat():
 
     if is_image_request(question):
         return jsonify({
-            "answer": "Here are images from the official SEACET website. Select a photo to open the original.",
+            "answer": "Here are the requested college photos.",
             "images": get_college_images(question)
         })
 

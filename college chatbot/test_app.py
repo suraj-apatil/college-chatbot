@@ -1,3 +1,4 @@
+import json
 import os
 from io import BytesIO
 from types import SimpleNamespace
@@ -16,25 +17,68 @@ class CollegeAssistantTests(unittest.TestCase):
 
         self.assertIn("Computer Science and Engineering", answer)
         self.assertNotIn("Current fee amounts", answer)
+        self.assertNotIn("website", answer.lower())
+        self.assertNotIn("ask in deep", answer.lower())
+
+    def test_answers_and_photo_replies_do_not_name_their_source(self):
+        source_phrases = (
+            "website",
+            "homepage",
+            "governing-council page",
+            "library page",
+            "department pages",
+            "according to",
+            "public directories",
+            "shared by the college",
+            "information checked",
+        )
+        questions = (
+            "What courses are offered in deep?",
+            "What is the college history?",
+            "Who is the principal in deep?",
+            "Tell me about the library in deep",
+            "What accreditation does SEACET have in detail?",
+            "Who is the placement director?",
+            "Tell me about placement companies in deep",
+            "Give a campus overview in deep",
+        )
+        for question in questions:
+            answer = get_answer(question).lower()
+            for phrase in source_phrases:
+                self.assertNotIn(phrase, answer, question)
+
+        faq_path = os.path.join(os.path.dirname(__file__), "..", "static", "faqs.json")
+        with open(faq_path, encoding="utf-8") as faq_file:
+            for faq in json.load(faq_file):
+                answer = get_answer(faq["keywords"]).lower()
+                for phrase in source_phrases:
+                    self.assertNotIn(phrase, answer, faq["keywords"])
+
+        response = self.client.post("/chat", json={"message": "Show campus photos"})
+        self.assertEqual(response.status_code, 200)
+        answer = response.get_json()["answer"].lower()
+        self.assertNotIn("official", answer)
+        self.assertNotIn("website", answer)
+        response.close()
 
     def test_question_about_fees_and_timings_returns_both_answers(self):
         answer = get_answer("What are the fees and timings?")
 
-        self.assertIn("Current fee amounts", answer)
-        self.assertIn("college timings", answer)
+        self.assertIn("Current fees aren't available", answer)
+        self.assertIn("College hours aren't listed", answer)
 
     def test_comparison_question_does_not_claim_a_best_department(self):
         answer = get_answer("Which is the best department?")
 
-        self.assertIn("There isn't one best branch for everyone", answer)
+        self.assertIn("There is no single best branch", answer)
         self.assertIn("Artificial Intelligence and Machine Learning", answer)
-        self.assertEqual(answer.count("Here are the programs listed by the college:"), 1)
+        self.assertEqual(answer.count("Programs include:"), 1)
         self.assertNotIn("The college website lists these programs:", answer)
 
     def test_unknown_college_question_is_helpful_and_includes_contact(self):
         answer = get_answer("Does the college have a swimming pool?")
 
-        self.assertIn("No information available", answer)
+        self.assertIn("I don't have that information", answer)
         self.assertIn("+91 7353945999", answer)
 
     def test_hostel_question_returns_official_facility_details(self):
@@ -52,7 +96,7 @@ class CollegeAssistantTests(unittest.TestCase):
     def test_unrelated_question_is_gently_scoped_to_the_college(self):
         answer = get_answer("What is the capital of France?")
 
-        self.assertIn("No information available", answer)
+        self.assertIn("I can help with S.E.A. College", answer)
 
     def test_official_page_displays_assistant_and_official_website(self):
         response = self.client.get("/")
@@ -74,7 +118,7 @@ class CollegeAssistantTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(
-            "No information available",
+            "I don't have that information",
             response.get_json()["answer"]
         )
 
@@ -178,13 +222,14 @@ class CollegeAssistantTests(unittest.TestCase):
         response.close()
         self.assertEqual(data["name"], "S.E.A College Official Assistant")
         self.assertEqual(data["display"], "standalone")
-        self.assertEqual(data["theme_color"], "#123c35")
+        self.assertEqual(data["theme_color"], "#123b72")
 
     def test_service_worker_returns_javascript(self):
         response = self.client.get("/sw.js")
         self.assertEqual(response.status_code, 200)
         self.assertIn("javascript", response.content_type)
-        self.assertIn(b"seacet-assistant-v1", response.data)
+        self.assertIn(b"seacet-assistant-v6", response.data)
+        self.assertIn(b"/static/college-building.jpg", response.data)
         self.assertEqual(response.headers.get("Service-Worker-Allowed"), "/")
         response.close()
 
@@ -192,10 +237,14 @@ class CollegeAssistantTests(unittest.TestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'link rel="manifest" href="/manifest.json"', response.data)
+        self.assertIn(b'<link rel="preload" as="style"', response.data)
+        self.assertIn(b'<script defer src="/static/chat-engine.js"></script>', response.data)
+        self.assertIn(b".launch-screen {", response.data)
         self.assertIn(b'id="mobile-drawer"', response.data)
         self.assertIn(b'id="mobile-new-chat"', response.data)
         self.assertIn(b'id="feedback-modal"', response.data)
-        self.assertIn(b'id="feedback-toggle-btn"', response.data)
+        self.assertEqual(response.data.count(b'class="feedback-menu-btn"'), 2)
+        self.assertNotIn(b'feedback-floating-btn', response.data)
         self.assertIn(b'chat-engine.js', response.data)
 
     def test_deep_question_returns_full_in_depth_answer(self):

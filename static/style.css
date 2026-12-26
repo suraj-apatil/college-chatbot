@@ -37,7 +37,6 @@ body {
     justify-content: center;
     flex-direction: column;
     background: #ffffff;
-    cursor: pointer;
     transition: opacity 350ms ease, visibility 350ms ease;
 }
 
@@ -1108,47 +1107,7 @@ a:focus-visible {
 }
 
 
-/* =========================================================
-   Floating Feedback Button & Accessible 5-Star Rating Modal
-   ========================================================= */
-
-.feedback-floating-btn {
-    position: fixed;
-    right: 22px;
-    bottom: 22px;
-    z-index: 55;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 10px 18px;
-    border: 1px solid #cce0d4;
-    border-radius: 999px;
-    background: #174e40;
-    color: #ffffff;
-    font-size: 13.5px;
-    font-weight: 700;
-    box-shadow: 0 4px 16px rgba(23, 78, 64, 0.32);
-    transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
-    touch-action: manipulation;
-}
-
-.feedback-floating-btn:hover {
-    background: #123c35;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(23, 78, 64, 0.42);
-}
-
-.feedback-floating-btn:active {
-    transform: scale(0.96);
-}
-
-.feedback-floating-btn svg {
-    width: 17px;
-    height: 17px;
-    fill: #f59e0b;
-}
-
-/* Modal Overlay */
+/* Accessible 5-Star Rating Modal */
 .feedback-modal {
     position: fixed;
     inset: 0;
@@ -1369,13 +1328,347 @@ a:focus-visible {
 }
 
 @media (max-width: 640px) {
-    .feedback-floating-btn {
-        right: 14px;
-        bottom: 74px; /* positioned above mobile input area */
-        padding: 8px 14px;
-        font-size: 12.5px;
-    }
     .feedback-dialog {
         padding: 18px 16px;
     }
+}
+
+/* Campus photo backdrop with a translucent, blue glass-style chat interface. */
+.app-shell {
+    background:
+        linear-gradient(135deg, rgba(7, 29, 66, 0.28), rgba(17, 74, 132, 0.12)),
+        url("college-building.jpg") center / cover no-repeat;
+}
+
+.sidebar {
+    border-right-color: rgba(209, 226, 249, 0.24);
+    background: rgba(8, 29, 63, 0.7);
+    color: #f3f8ff;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.sidebar-brand,
+.sidebar-links a,
+.status-indicator-desc {
+    color: #e4efff;
+}
+
+.sidebar-brand img,
+.new-chat,
+.sidebar-status-card {
+    border-color: rgba(199, 222, 255, 0.3);
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.new-chat {
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.16);
+}
+
+.sidebar-links a:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.status-indicator-text,
+.mobile-status-row {
+    color: #c9e0ff;
+}
+
+.chat-card {
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    background: rgba(239, 246, 255, 0.55);
+    box-shadow: 0 18px 55px rgba(7, 28, 67, 0.24);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+}
+
+.app-header {
+    border-bottom-color: rgba(185, 207, 238, 0.56);
+    background: rgba(255, 255, 255, 0.84);
+    color: #102e5c;
+}
+
+.assistant-mark,
+.send-button,
+.feedback-submit-btn {
+    background: linear-gradient(145deg, #2879d8, #12428e 72%, #0c3475);
+    color: #fff;
+    box-shadow: 0 5px 0 #092e68, 0 9px 18px rgba(15, 65, 139, 0.24);
+}
+
+.assistant-mark {
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.36), 0 5px 12px rgba(16, 61, 128, 0.25);
+}
+
+.send-button:hover:not(:disabled),
+.feedback-submit-btn:hover {
+    background: linear-gradient(145deg, #3989e8, #1855ad 72%, #103c82);
+}
+
+.verified-icon {
+    background: #174f9d;
+}
+
+.live-pill {
+    border-color: #b6d2fb;
+    background: #e9f2ff;
+    color: #1762b5;
+}
+
+.chatbox {
+    background:
+        linear-gradient(rgba(197, 218, 246, 0.68), rgba(169, 197, 233, 0.72)),
+        url("college-building.jpg") center / cover no-repeat;
+    scrollbar-color: #83a8d7 transparent;
+}
+
+.chatbox::before {
+    opacity: 0.12;
+}
+
+.bot {
+    border-color: #d3e2f6;
+    background: linear-gradient(145deg, #e1edfc, #bfd4ef);
+    color: #1b3558;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.72),
+        0 4px 0 #a6bfdf,
+        0 9px 18px rgba(17, 58, 112, 0.2);
+}
+
+.user {
+    background: linear-gradient(145deg, #4a91e8, #1b55a2);
+    color: #fff;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 4px 0 #123f80,
+        0 9px 18px rgba(19, 63, 128, 0.25);
+}
+
+.message-meta-row,
+.message-time {
+    color: #435f82;
+}
+
+.quick-actions button {
+    border-color: #b9d1f2;
+    background: rgba(220, 234, 252, 0.96);
+    color: #174a87;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.82),
+        0 3px 0 #acc5e5,
+        0 6px 12px rgba(24, 68, 126, 0.12);
+}
+
+.quick-actions button:hover {
+    border-color: #4a87d0;
+    background: #eaf3ff;
+    color: #103c78;
+}
+
+.image-card {
+    border-color: #c9dcf5;
+    background: rgba(220, 234, 252, 0.96);
+    color: #193b68;
+}
+
+.image-card img {
+    background: #e9f2ff;
+}
+
+.voice-status,
+.voice-consent,
+.chat-footer {
+    color: #3e5878;
+}
+
+.input-area {
+    border-top-color: rgba(185, 207, 238, 0.65);
+    background: rgba(255, 255, 255, 0.88);
+}
+
+#message {
+    border-color: #bfd1ea;
+    background: rgba(250, 252, 255, 0.96);
+    color: #172f50;
+}
+
+#message:focus,
+.feedback-field input:focus,
+.feedback-field select:focus,
+.feedback-field textarea:focus {
+    border-color: #347bd0;
+    box-shadow: 0 0 0 3px rgba(52, 123, 208, 0.18);
+}
+
+.icon-button,
+.header-action-btn {
+    border-color: #c2d5ef;
+    background: #f5f9ff;
+    color: #214f87;
+}
+
+.button:focus-visible,
+button:focus-visible,
+a:focus-visible {
+    outline-color: #4d8fe0;
+}
+
+.voice-badge-btn {
+    border-color: #b7d0f1;
+    background: linear-gradient(180deg, #f3f8ff, #e1edff);
+    color: #184a84;
+}
+
+.voice-badge-btn:hover {
+    border-color: #91b6e8;
+    background: #dceaff;
+}
+
+.voice-badge-btn.off {
+    border-color: #d2dce9;
+    background: #f1f4f8;
+    color: #627186;
+}
+
+.vtu-tag,
+.chat-footer a,
+.footer-links a,
+.text-button {
+    color: #315d92;
+}
+
+.feedback-backdrop {
+    background: rgba(8, 29, 63, 0.56);
+}
+
+.feedback-header h2 {
+    color: #173a69;
+}
+
+.rating-group {
+    border-color: #d4e2f4;
+    background: #f5f9ff;
+}
+
+.rating-label,
+.feedback-field label {
+    color: #254a78;
+}
+
+.feedback-field input,
+.feedback-field select,
+.feedback-field textarea {
+    border-color: #c7d7eb;
+    color: #172f50;
+}
+
+.feedback-actions .feedback-cancel-btn {
+    background: #edf3fa;
+    color: #365473;
+}
+
+.mobile-drawer-backdrop {
+    background: rgba(8, 29, 63, 0.56);
+}
+
+@media (max-width: 640px) {
+    .chat-card {
+        background: rgba(239, 246, 255, 0.68);
+    }
+
+    .chatbox {
+        background:
+            linear-gradient(rgba(197, 218, 246, 0.72), rgba(169, 197, 233, 0.76)),
+            url("college-building.jpg") center / cover no-repeat;
+    }
+
+    .input-area {
+        background: rgba(255, 255, 255, 0.92);
+    }
+}
+
+.voice-toggle {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 7px;
+    min-height: 32px;
+    padding: 4px 9px;
+    border: 1px solid #b7d0f1;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #f3f8ff, #e1edff);
+    color: #184a84;
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(24, 68, 126, 0.1);
+    touch-action: manipulation;
+}
+
+.voice-toggle-track {
+    display: inline-flex;
+    align-items: center;
+    width: 30px;
+    height: 17px;
+    padding: 2px;
+    border-radius: 999px;
+    background: #347bd0;
+    transition: background 160ms ease;
+}
+
+.voice-toggle-thumb {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(10, 40, 85, 0.3);
+    transform: translateX(13px);
+    transition: transform 160ms ease;
+}
+
+.voice-toggle[aria-checked="false"] .voice-toggle-track {
+    background: #9aa9bd;
+}
+
+.voice-toggle[aria-checked="false"] .voice-toggle-thumb {
+    transform: translateX(0);
+}
+
+.voice-toggle:focus-visible {
+    outline: 3px solid #4d8fe0;
+    outline-offset: 3px;
+}
+
+.feedback-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #e4efff;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.sidebar-links .feedback-menu-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.mobile-drawer-links .feedback-menu-btn {
+    padding: 12px 14px;
+    border: 1px solid #d5e4f6;
+    border-radius: 10px;
+    background: #f5f9ff;
+    color: #214f87;
+    font-size: 14px;
+}
+
+.mobile-drawer-links .feedback-menu-btn:hover {
+    border-color: #b9d1f2;
+    background: #eaf3ff;
 }
