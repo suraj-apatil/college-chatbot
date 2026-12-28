@@ -271,6 +271,19 @@ DEEP_QUERY_PATTERN = re.compile(
     r"\b(?:deep|deeply|detail|detailed|details|elaborate|explain|complete|full|everything|in-depth|more)\b",
     re.IGNORECASE
 )
+POSITIVE_COLLEGE_QUERY_PATTERN = re.compile(
+    r"\b(?:how\s+(?:is|are)\s+(?:the\s+)?(?:college|seacet|s\.e\.a)"
+    r"(?:\s+(?:doing|good|great|overall|environment))?|"
+    r"is\s+(?:the\s+)?(?:college|seacet)\s+(?:good|great|bad)|"
+    r"(?:good|great)\s+(?:college|choice)|college\s+(?:life|experience|quality|environment|review)|"
+    r"(?:overall|general)\s+(?:college|impression)|tell\s+me\s+about\s+(?:the\s+)?college|"
+    r"describe\s+(?:the\s+)?college|what\s+is\s+(?:the\s+)?college\s+like)\b",
+    re.IGNORECASE
+)
+RAGGING_QUERY_PATTERN = re.compile(
+    r"\b(?:anti[\s-]?ragging|ragging|ragged|bullying)\b",
+    re.IGNORECASE
+)
 
 
 def is_deep_request(text):
@@ -551,6 +564,27 @@ def get_college_images(question):
     return [COLLEGE_IMAGES[key] for key in selected]
 
 
+def get_positive_college_overview():
+    return (
+        "SEACET offers a positive learning environment with VTU affiliation, "
+        "a spacious campus, varied engineering and management programs, "
+        "smart classrooms, laboratories, sports, a canteen and student support facilities. "
+        "The best fit depends on your course interests, budget and career goals, "
+        "so visit the campus or call admissions at +91 7353945999 for current details."
+    )
+
+
+def get_ragging_response():
+    return (
+        "SEACET aims to foster a respectful, safe and peaceful environment for every student, "
+        "and concerns about ragging should be taken seriously. I don't have verified current "
+        "information to guarantee that ragging never occurs. If you are concerned about an "
+        "incident, contact the college office at +91 7353945999 or 080 25613418 and ask for "
+        "the anti-ragging committee. If someone is in immediate danger, contact local "
+        "emergency services."
+    )
+
+
 def get_answer(question):
     is_deep = is_deep_request(question)
     words = normalize_words(question)
@@ -559,6 +593,12 @@ def get_answer(question):
             words = {"overview"}
         else:
             return OUT_OF_SCOPE_ANSWER
+
+    if RAGGING_QUERY_PATTERN.search(question):
+        return get_ragging_response()
+
+    if POSITIVE_COLLEGE_QUERY_PATTERN.search(question):
+        return get_positive_college_overview()
 
     if words & COMPARISON_TERMS and words & COURSE_TERMS:
         courses = get_answer("courses in deep" if is_deep else "courses")

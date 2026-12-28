@@ -31,6 +31,8 @@ template = """/* S.E.A College Assistant Engine - Client-side & Serverless 24/7 
     var COURSE_TERMS = new Set(['aiml', 'aids', 'branch', 'branche', 'course', 'cse', 'department', 'program']);
     var IMAGE_REQUEST_PATTERN = /\\b(?:images?|photos?|pictures?|gallery)\\b/i;
     var DEEP_QUERY_PATTERN = /\\b(?:deep|deeply|detail|detailed|details|elaborate|explain|complete|full|everything|in-depth|more)\\b/i;
+    var POSITIVE_COLLEGE_QUERY_PATTERN = /\\b(?:how\\s+(?:is|are)\\s+(?:the\\s+)?(?:college|seacet|s\\.e\\.a)(?:\\s+(?:doing|good|great|overall|environment))?|is\\s+(?:the\\s+)?(?:college|seacet)\\s+(?:good|great|bad)|(?:good|great)\\s+(?:college|choice)|college\\s+(?:life|experience|quality|environment|review)|(?:overall|general)\\s+(?:college|impression)|tell\\s+me\\s+about\\s+(?:the\\s+)?college|describe\\s+(?:the\\s+)?college|what\\s+is\\s+(?:the\\s+)?college\\s+like)\\b/i;
+    var RAGGING_QUERY_PATTERN = /\\b(?:anti[\\s-]?ragging|ragging|ragged|bullying)\\b/i;
 
     var UNKNOWN_COLLEGE_ANSWER =
         "I don't have that information. Contact the college at +91 7353945999 or 080 25613418.";
@@ -209,6 +211,23 @@ template = """/* S.E.A College Assistant Engine - Client-side & Serverless 24/7 
         return selected.map(function(key) { return COLLEGE_IMAGES[key]; });
     }
 
+    function getPositiveCollegeOverview() {
+        return "SEACET offers a positive learning environment with VTU affiliation, " +
+            "a spacious campus, varied engineering and management programs, " +
+            "smart classrooms, laboratories, sports, a canteen and student support facilities. " +
+            "The best fit depends on your course interests, budget and career goals, " +
+            "so visit the campus or call admissions at +91 7353945999 for current details.";
+    }
+
+    function getRaggingResponse() {
+        return "SEACET aims to foster a respectful, safe and peaceful environment for every student, " +
+            "and concerns about ragging should be taken seriously. I don't have verified current " +
+            "information to guarantee that ragging never occurs. If you are concerned about an " +
+            "incident, contact the college office at +91 7353945999 or 080 25613418 and ask for " +
+            "the anti-ragging committee. If someone is in immediate danger, contact local " +
+            "emergency services.";
+    }
+
     function getAnswer(question) {
         var isDeep = isDeepRequest(question);
         var words = normalizeWords(question);
@@ -218,6 +237,14 @@ template = """/* S.E.A College Assistant Engine - Client-side & Serverless 24/7 
             } else {
                 return OUT_OF_SCOPE_ANSWER;
             }
+        }
+
+        if (RAGGING_QUERY_PATTERN.test(question)) {
+            return getRaggingResponse();
+        }
+
+        if (POSITIVE_COLLEGE_QUERY_PATTERN.test(question)) {
+            return getPositiveCollegeOverview();
         }
 
         if (hasIntersection(words, COMPARISON_TERMS) && hasIntersection(words, COURSE_TERMS)) {

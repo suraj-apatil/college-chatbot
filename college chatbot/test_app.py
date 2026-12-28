@@ -98,6 +98,32 @@ class CollegeAssistantTests(unittest.TestCase):
 
         self.assertIn("I can help with S.E.A. College", answer)
 
+    def test_general_question_about_the_college_gets_positive_overview(self):
+        questions = (
+            "How is the college?",
+            "Is the college good?",
+            "Tell me about the college",
+            "What is college life like?",
+        )
+        for question in questions:
+            answer = get_answer(question)
+            self.assertIn("SEACET", answer)
+            self.assertIn("positive learning environment", answer)
+            self.assertIn("+91 7353945999", answer)
+
+    def test_ragging_questions_get_supportive_but_verified_response(self):
+        for question in (
+            "Is there ragging in the college?",
+            "What is the anti-ragging policy?",
+            "Someone is bullying me",
+        ):
+            answer = get_answer(question)
+            self.assertIn("respectful, safe and peaceful", answer)
+            self.assertIn("don't have verified current information", answer)
+            self.assertIn("anti-ragging committee", answer)
+            self.assertIn("+91 7353945999", answer)
+            self.assertNotIn("ragging never happens", answer.lower())
+
     def test_official_page_displays_assistant_and_official_website(self):
         response = self.client.get("/")
 
