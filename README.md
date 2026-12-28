@@ -7,7 +7,7 @@ An official, responsive AI assistant for **S.E.A College of Engineering and Tech
 ## 🌟 Key Features
 
 - **Concise & In-Depth Responses**: Provides quick, concise 1-2 sentence answers by default so clients get fast information immediately. If a client asks "in deep", "in detail", or "deeply", the assistant automatically provides the complete, extensive information.
-- **Feedback & 5-Star Rating**: A feedback button opens an interactive modal with a 1-to-5 star rating and comment. Submissions are sent server-to-server to the inbox configured in `FEEDBACK_EMAIL`; the recipient address is not included in the public source.
+- **Feedback & 5-Star Rating**: A feedback button opens an interactive modal with a 1-to-5 star rating and comment. Submissions are sent server-to-server through Resend to the inbox configured in `FEEDBACK_EMAIL`.
 - **100% Email Privacy**: The recipient email is never exposed in client-side HTML, CSS, JavaScript, or browser network logs. All dispatches occur on the secure backend/serverless side.
 - **Netlify Deployment**: Uses Netlify Functions and a client-side offline fallback engine, so no personal computer needs to remain running. Availability and function limits depend on the Netlify account and plan.
 - **Android App & PWA Experience**: Features a Web App Manifest (`manifest.json`) and Service Worker (`sw.js`). Android and desktop users can tap **"Install App"** or **"Add to Home Screen"** to run the assistant full-screen as a standalone native-like mobile app.
@@ -48,10 +48,10 @@ Deploying to Netlify requires no always-on server:
    - Click **"Deploy site"**.
 
 3. **Configure feedback delivery**:
-   - In Netlify, open **Site configuration** &rarr; **Environment variables** and add `FEEDBACK_EMAIL` with the inbox that should receive feedback.
-   - Trigger a new deployment after saving the variable.
-   - Feedback is reported as successful only when the email provider accepts the submission. If delivery is not configured or the provider reports an error, the form displays an error instead.
-   - The first submission may require activating the inbox through FormSubmit's confirmation email.
+   - In Netlify, add `FEEDBACK_EMAIL` with the destination inbox and `RESEND_API_KEY` with a Resend API key. Keep the API key secret and redeploy after saving it.
+   - The default sender is `SEACET Assistant <onboarding@resend.dev>`. Resend's test sender can deliver only to the email address associated with the Resend account, so use the same address for that account and `FEEDBACK_EMAIL`.
+   - For a production sender address, verify a domain you own with Resend and set `FEEDBACK_FROM` to an address on that domain.
+   - Feedback is reported as successful only when Resend accepts the submission. If configuration or delivery fails, the form displays an error.
 
 4. **Availability**:
    - The site deploys with Netlify Serverless Functions handling `/chat` and `/feedback`.
@@ -63,9 +63,9 @@ Deploying to Netlify requires no always-on server:
 ## 💬 Feedback & Email Notifications
 
 - Users can tap the floating **"⭐ Feedback"** button in the corner to submit a rating (1 to 5 stars) and a comment.
-- Set the Netlify environment variable `FEEDBACK_EMAIL` to the desired recipient address. Do not put that address in client-side code or commit it to the repository.
-- **Note on First Submission**: FormSubmit may send a one-time activation confirmation email to the configured inbox. Complete that activation before expecting future submissions to be delivered.
-- The form displays a success message only after the backend confirms that FormSubmit accepted the submission; configuration and provider failures are shown to the user.
+- Set `FEEDBACK_EMAIL` and `RESEND_API_KEY` in Netlify's secret settings; never put the Resend key in client-side code or commit it to the repository.
+- With the default Resend test sender, the Resend account must use the same email address as `FEEDBACK_EMAIL`. To send from a custom address, verify its domain with Resend and configure `FEEDBACK_FROM`.
+- The form displays a success message only after the backend confirms that Resend accepted the message; configuration and provider failures are shown to the user.
 
 ---
 

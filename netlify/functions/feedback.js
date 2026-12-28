@@ -10,7 +10,11 @@ const CORS_HEADERS = {
     "Content-Type": "application/json"
 };
 
+const API_KEY = (process.env.RESEND_API_KEY || "").trim();
 const DEST_EMAIL = (process.env.FEEDBACK_EMAIL || "").trim();
+const FROM_EMAIL = (
+    process.env.FEEDBACK_FROM || "SEACET Assistant <onboarding@resend.dev>"
+).trim();
 
 function emailDispatchError() {
     return {
@@ -79,7 +83,7 @@ exports.handler = async function (event) {
         };
     }
 
-    if (!DEST_EMAIL) {
+    if (!API_KEY || !DEST_EMAIL) {
         return {
             statusCode: 503,
             headers: CORS_HEADERS,
@@ -91,31 +95,43 @@ exports.handler = async function (event) {
 
     let response;
     try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
         const emailPayload = {
-            _subject: `New SEACET Chatbot Feedback (Rating: ${rating}/5)`,
-            Rating: `${rating} out of 5 stars`,
-            Category: category,
-            Message: message,
-            Submitted_By: name,
-            Timestamp: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+            from: FROM_EMAIL,
+            to: [DEST_EMAIL],
+            subject: `New SEACET Chatbot Feedback (Rating: ${rating}/5)`,
+            text: [
+                `Rating: ${rating} out of 5 stars`,
+                `Category: ${category}`,
+                `Submitted by: ${name}`,
+                `Received: ${new Date().toISOString()}`,
+                "",
+                "Message:",
+                message
+            ].join("\n")
         };
 
-        response = await fetch(`https://formsubmit.co/ajax/${DEST_EMAIL}`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json",
-                "User-Agent": "SEACET-Serverless-Feedback/1.0"
-            },
-            body: JSON.stringify(emailPayload)
-        });
+        try {
+            response = await fetch("https://api.resend.com/emails", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${API_KEY}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(emailPayload),
+                signal: controller.signal
+            });
+        } finally {
+            clearTimeout(timeout);
+        }
     } catch (err) {
-        console.error("Feedback email dispatch failed:", err);
+        console.error("Resend email dispatch failed:", err);
         return emailDispatchError();
     }
 
     if (!response.ok) {
-        console.error("Feedback email provider returned status:", response.status);
+        console.error("Resend returned status:", response.status);
         return emailDispatchError();
     }
 
@@ -123,16 +139,17 @@ exports.handler = async function (event) {
     try {
         dispatchResult = await response.json();
     } catch (err) {
-        console.error("Feedback email provider returned invalid JSON:", err);
+        console.error("Resend returned invalid JSON:", err);
         return emailDispatchError();
     }
 
     if (
         dispatchResult === null ||
         typeof dispatchResult !== "object" ||
-        (dispatchResult.success !== true && dispatchResult.success !== "true")
+        typeof dispatchResult.id !== "string" ||
+        !dispatchResult.id
     ) {
-        console.error("Feedback email provider rejected the submission.");
+        console.error("Resend did not confirm the email submission.");
         return emailDispatchError();
     }
 

@@ -311,8 +311,11 @@ class CollegeAssistantTests(unittest.TestCase):
 
     def test_feedback_endpoint_accepts_valid_rating_and_message(self):
         email_response = MagicMock()
-        email_response.__enter__.return_value.read.return_value = b'{"success": true}'
-        with patch.dict(os.environ, {"FEEDBACK_EMAIL": "feedback@example.com"}):
+        email_response.__enter__.return_value.read.return_value = b'{"id":"email_test_123"}'
+        with patch.dict(os.environ, {
+            "FEEDBACK_EMAIL": "feedback@example.com",
+            "RESEND_API_KEY": "re_test_key"
+        }):
             with patch(
                 "urllib.request.urlopen",
                 return_value=email_response
@@ -330,11 +333,24 @@ class CollegeAssistantTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()["status"], "success")
         email_dispatch.assert_called_once()
+        email_request = email_dispatch.call_args.args[0]
+        self.assertEqual(email_request.full_url, "https://api.resend.com/emails")
+        self.assertEqual(
+            email_request.get_header("Authorization"),
+            "Bearer re_test_key"
+        )
+        self.assertEqual(
+            json.loads(email_request.data)["to"],
+            ["feedback@example.com"]
+        )
 
     def test_feedback_endpoint_reports_email_provider_failure(self):
         email_response = MagicMock()
-        email_response.__enter__.return_value.read.return_value = b'{"success": false}'
-        with patch.dict(os.environ, {"FEEDBACK_EMAIL": "feedback@example.com"}):
+        email_response.__enter__.return_value.read.return_value = b'{"message":"rejected"}'
+        with patch.dict(os.environ, {
+            "FEEDBACK_EMAIL": "feedback@example.com",
+            "RESEND_API_KEY": "re_test_key"
+        }):
             with patch("urllib.request.urlopen", return_value=email_response):
                 response = self.client.post(
                     "/feedback",
@@ -344,8 +360,24 @@ class CollegeAssistantTests(unittest.TestCase):
         self.assertEqual(response.status_code, 502)
         self.assertIn("could not be emailed", response.get_json()["error"])
 
+    def test_feedback_endpoint_requires_resend_api_key(self):
+        with patch.dict(os.environ, {
+            "FEEDBACK_EMAIL": "feedback@example.com",
+            "RESEND_API_KEY": ""
+        }):
+            response = self.client.post(
+                "/feedback",
+                json={"rating": 5, "message": "Feedback"}
+            )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("not configured", response.get_json()["error"])
+
     def test_feedback_endpoint_requires_email_configuration(self):
-        with patch.dict(os.environ, {"FEEDBACK_EMAIL": ""}):
+        with patch.dict(os.environ, {
+            "FEEDBACK_EMAIL": "",
+            "RESEND_API_KEY": "re_test_key"
+        }):
             response = self.client.post(
                 "/feedback",
                 json={"rating": 5, "message": "Feedback"}

@@ -802,8 +802,13 @@ def feedback():
     if not isinstance(category, str) or not isinstance(name, str):
         return jsonify({"error": "Feedback details must be text"}), 400
 
+    api_key = os.environ.get("RESEND_API_KEY", "").strip()
     dest_email = os.environ.get("FEEDBACK_EMAIL", "").strip()
-    if not dest_email:
+    from_email = os.environ.get(
+        "FEEDBACK_FROM",
+        "SEACET Assistant <onboarding@resend.dev>"
+    ).strip()
+    if not api_key or not dest_email:
         return jsonify({
             "error": "Feedback email delivery is not configured."
         }), 503
@@ -811,20 +816,26 @@ def feedback():
     try:
         import urllib.request
         import json as py_json
+        email_text = "\n".join((
+            f"Rating: {rating} out of 5 stars",
+            f"Category: {category}",
+            f"Submitted by: {name}",
+            "",
+            "Message:",
+            message.strip()
+        ))
         email_data = py_json.dumps({
-            "_subject": f"New SEACET Chatbot Feedback (Rating: {rating}/5)",
-            "Rating": f"{rating} out of 5 stars",
-            "Category": category,
-            "Message": message,
-            "Submitted_By": name
+            "from": from_email,
+            "to": [dest_email],
+            "subject": f"New SEACET Chatbot Feedback (Rating: {rating}/5)",
+            "text": email_text
         }).encode("utf-8")
         req = urllib.request.Request(
-            f"https://formsubmit.co/ajax/{dest_email}",
+            "https://api.resend.com/emails",
             data=email_data,
             headers={
                 "Content-Type": "application/json",
-                "Accept": "application/json",
-                "User-Agent": "SEACET-Chatbot/1.0"
+                "Authorization": f"Bearer {api_key}"
             }
         )
         with urllib.request.urlopen(req, timeout=8) as email_response:
@@ -832,16 +843,17 @@ def feedback():
                 email_response.read().decode("utf-8")
             )
     except (OSError, ValueError) as error:
-        app.logger.error("Feedback email dispatch failed: %s", error)
+        app.logger.error("Resend email dispatch failed: %s", error)
         return jsonify({
             "error": "Feedback could not be emailed. Please try again later."
         }), 502
 
     if (
         not isinstance(email_result, dict)
-        or email_result.get("success") not in (True, "true")
+        or not isinstance(email_result.get("id"), str)
+        or not email_result["id"]
     ):
-        app.logger.error("Feedback email provider rejected the submission.")
+        app.logger.error("Resend did not confirm the email submission.")
         return jsonify({
             "error": "Feedback could not be emailed. Please try again later."
         }), 502
