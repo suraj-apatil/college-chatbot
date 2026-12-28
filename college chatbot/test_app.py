@@ -3,7 +3,7 @@ import os
 from io import BytesIO
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from app import app, get_answer, transcribe_audio
 
@@ -161,6 +161,21 @@ class CollegeAssistantTests(unittest.TestCase):
             response.get_json()["answer"]
         )
 
+    def test_map_question_returns_google_maps_location_card_data(self):
+        response = self.client.post(
+            "/chat",
+            json={"message": "Where is the college located?"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertIn("Ayyappa Nagar", data["answer"])
+        self.assertEqual(
+            data["map"]["address"],
+            "Ayyappa Nagar, Devasandra Main Road, K.R. Puram, Bengaluru - 560049"
+        )
+        self.assertTrue(data["map"]["url"].startswith("https://www.google.com/maps/"))
+
     def test_transcribe_rejects_missing_audio(self):
         response = self.client.post("/transcribe")
 
@@ -267,7 +282,7 @@ class CollegeAssistantTests(unittest.TestCase):
         response = self.client.get("/sw.js")
         self.assertEqual(response.status_code, 200)
         self.assertIn("javascript", response.content_type)
-        self.assertIn(b"seacet-assistant-v6", response.data)
+        self.assertIn(b"seacet-assistant-v7", response.data)
         self.assertIn(b"/static/college-building.jpg", response.data)
         self.assertEqual(response.headers.get("Service-Worker-Allowed"), "/")
         response.close()
@@ -295,17 +310,49 @@ class CollegeAssistantTests(unittest.TestCase):
         self.assertTrue(len(deep_answer) > len(short_answer))
 
     def test_feedback_endpoint_accepts_valid_rating_and_message(self):
-        response = self.client.post(
-            "/feedback",
-            json={
-                "rating": 5,
-                "message": "Excellent chatbot assistant!",
-                "category": "General",
-                "name": "Test Student"
-            }
-        )
+        email_response = MagicMock()
+        email_response.__enter__.return_value.read.return_value = b'{"success": true}'
+        with patch.dict(os.environ, {"FEEDBACK_EMAIL": "feedback@example.com"}):
+            with patch(
+                "urllib.request.urlopen",
+                return_value=email_response
+            ) as email_dispatch:
+                response = self.client.post(
+                    "/feedback",
+                    json={
+                        "rating": 5,
+                        "message": "Excellent chatbot assistant!",
+                        "category": "General",
+                        "name": "Test Student"
+                    }
+                )
+
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()["status"], "success")
+        email_dispatch.assert_called_once()
+
+    def test_feedback_endpoint_reports_email_provider_failure(self):
+        email_response = MagicMock()
+        email_response.__enter__.return_value.read.return_value = b'{"success": false}'
+        with patch.dict(os.environ, {"FEEDBACK_EMAIL": "feedback@example.com"}):
+            with patch("urllib.request.urlopen", return_value=email_response):
+                response = self.client.post(
+                    "/feedback",
+                    json={"rating": 5, "message": "Feedback"}
+                )
+
+        self.assertEqual(response.status_code, 502)
+        self.assertIn("could not be emailed", response.get_json()["error"])
+
+    def test_feedback_endpoint_requires_email_configuration(self):
+        with patch.dict(os.environ, {"FEEDBACK_EMAIL": ""}):
+            response = self.client.post(
+                "/feedback",
+                json={"rating": 5, "message": "Feedback"}
+            )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("not configured", response.get_json()["error"])
 
     def test_feedback_endpoint_rejects_invalid_rating(self):
         response = self.client.post(

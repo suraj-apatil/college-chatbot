@@ -1,5 +1,5 @@
 // Service Worker for S.E.A College Official Assistant
-const CACHE_NAME = 'seacet-assistant-v6';
+const CACHE_NAME = 'seacet-assistant-v7';
 const PRECACHE_ASSETS = [
     '/',
     '/static/style.css',

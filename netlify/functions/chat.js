@@ -1,6 +1,6 @@
 /**
  * Netlify Serverless Function for S.E.A College Assistant
- * Runs 24/7 on AWS Lambda via Netlify with 0ms cold sleep and 99.99% availability.
+ * Serves chatbot responses through the generated college knowledge engine.
  */
 const { processChat } = require("./chat-engine");
 

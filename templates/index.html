@@ -295,9 +295,7 @@
             </div>
             <button type="button" id="feedback-close-btn" class="feedback-close" aria-label="Close dialog">&times;</button>
         </div>
-        <form id="feedback-form" class="feedback-form" name="feedback" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-            <input type="hidden" name="form-name" value="feedback">
-            <p style="display:none"><label>Don't fill this out: <input name="bot-field"></label></p>
+        <form id="feedback-form" class="feedback-form">
             <input type="hidden" id="feedback-rating-input" name="rating" value="0">
             <div class="rating-group">
                 <label id="rating-label" class="rating-label">How would you rate this assistant? <span class="required">*</span></label>
@@ -520,6 +518,48 @@ function addImageGallery(images) {
     chatbox.scrollTop = chatbox.scrollHeight;
 }
 
+function addMapCard(map) {
+    if (!map || typeof map.url !== "string" || typeof map.address !== "string") {
+        return;
+    }
+
+    let mapUrl;
+    try {
+        mapUrl = new URL(map.url);
+    } catch (error) {
+        return;
+    }
+    if (
+        mapUrl.protocol !== "https:" ||
+        mapUrl.hostname !== "www.google.com" ||
+        !mapUrl.pathname.startsWith("/maps/")
+    ) {
+        return;
+    }
+
+    const card = document.createElement("div");
+    card.className = "map-card";
+
+    const details = document.createElement("div");
+    details.className = "map-card-details";
+    const title = document.createElement("strong");
+    title.textContent = "S.E.A College of Engineering and Technology";
+    const address = document.createElement("span");
+    address.textContent = map.address;
+    details.append(title, address);
+
+    const link = document.createElement("a");
+    link.className = "map-card-link";
+    link.href = mapUrl.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Open in Google Maps";
+    card.append(details, link);
+
+    chatbox.appendChild(card);
+    chatbox.scrollTop = chatbox.scrollHeight;
+}
+
 async function sendMessage(messageText) {
     const message = (messageText || input.value).trim();
     if (!message || sendButton.disabled) return;
@@ -572,6 +612,7 @@ async function sendMessage(messageText) {
         typingIndicator.remove();
         addMessage("bot", data.answer);
         addImageGallery(data.images);
+        addMapCard(data.map);
         readAnswer(data.answer);
         voiceStatus.textContent = "Ready for your next question.";
     } catch (error) {
@@ -856,7 +897,7 @@ if (feedbackForm) {
         feedbackStatus.className = "feedback-status info";
 
         try {
-            let res = await fetch("/feedback", {
+            const response = await fetch("/feedback", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -867,19 +908,18 @@ if (feedbackForm) {
                 })
             });
 
-            if (!res.ok) {
-                // Graceful fallback for static Netlify Drop with Netlify Forms
-                const formData = new URLSearchParams();
-                formData.append("form-name", "feedback");
-                formData.append("rating", String(selectedRating));
-                formData.append("category", category);
-                formData.append("message", message);
-                formData.append("name", name || "Anonymous");
-                await fetch("/", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                    body: formData.toString()
-                });
+            let result;
+            try {
+                result = await response.json();
+            } catch (error) {
+                throw new Error("The feedback service returned an invalid response.");
+            }
+            if (!response.ok || !result || result.status !== "success") {
+                throw new Error(
+                    result && typeof result.error === "string"
+                        ? result.error
+                        : "Feedback could not be emailed. Please try again later."
+                );
             }
 
             feedbackStatus.textContent = "Thank you! Your feedback has been received.";
@@ -892,15 +932,10 @@ if (feedbackForm) {
                 feedbackStatus.textContent = "";
             }, 1800);
         } catch (err) {
-            feedbackStatus.textContent = "Thank you! Your feedback has been recorded.";
-            feedbackStatus.className = "feedback-status success";
-            window.setTimeout(function() {
-                closeFeedbackModal();
-                feedbackForm.reset();
-                selectedRating = 0;
-                updateStarDisplay(0);
-                feedbackStatus.textContent = "";
-            }, 1800);
+            feedbackStatus.textContent = err instanceof Error
+                ? err.message
+                : "Feedback could not be emailed. Please try again later.";
+            feedbackStatus.className = "feedback-status error";
         } finally {
             feedbackSubmitBtn.disabled = false;
         }

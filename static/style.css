@@ -551,6 +551,51 @@ h1 {
     color: #173c2f;
 }
 
+.map-card {
+    display: flex;
+    width: min(100%, 580px);
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    align-self: flex-start;
+    padding: 14px 16px;
+    border: 1px solid #dfe9e2;
+    border-radius: 13px;
+    background: #fff;
+    color: #254537;
+}
+
+.map-card-details {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.map-card-details strong {
+    font-size: 13px;
+}
+
+.map-card-details span {
+    color: #65756c;
+    font-size: 12px;
+}
+
+.map-card-link {
+    flex: 0 0 auto;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: #1d5b46;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.map-card-link:hover {
+    background: #174936;
+}
+
 .image-gallery {
     display: grid;
     width: min(100%, 580px);

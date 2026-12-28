@@ -494,6 +494,20 @@ OFFICIAL_GALLERY_URL = "https://seacet.edu.in/gallery.html"
 IMAGE_REQUEST_PATTERN = re.compile(
     r"\b(?:images?|photos?|pictures?|gallery)\b", re.IGNORECASE
 )
+MAP_REQUEST_PATTERN = re.compile(
+    r"\b(?:maps?|directions?|navigate|location|address|"
+    r"where\s+(?:is|are)\s+(?:the\s+)?(?:college|seacet)|"
+    r"how\s+(?:to\s+reach|do\s+i\s+get\s+to)\s+(?:the\s+)?(?:college|seacet|campus))\b",
+    re.IGNORECASE
+)
+COLLEGE_MAP = {
+    "url": (
+        "https://www.google.com/maps/search/?api=1&query="
+        "S.E.A+College+of+Engineering+and+Technology%2C+Ayyappa+Nagar%2C"
+        "+Devasandra+Main+Road%2C+K.R.+Puram%2C+Bengaluru+560049"
+    ),
+    "address": "Ayyappa Nagar, Devasandra Main Road, K.R. Puram, Bengaluru - 560049"
+}
 COLLEGE_IMAGES = {
     "building": {
         "url": "https://seacet.edu.in/images/clgbldg.jpg",
@@ -561,6 +575,10 @@ def is_image_request(question):
     return IMAGE_REQUEST_PATTERN.search(question) is not None
 
 
+def is_map_request(question):
+    return MAP_REQUEST_PATTERN.search(question or "") is not None
+
+
 def get_college_images(question):
     words = normalize_words(question)
 
@@ -610,6 +628,12 @@ def get_ragging_response():
 
 
 def get_answer(question):
+    if is_map_request(question):
+        return (
+            "S.E.A College of Engineering and Technology is at "
+            f"{COLLEGE_MAP['address']}."
+        )
+
     is_deep = is_deep_request(question)
     words = normalize_words(question)
     if not words:
@@ -753,7 +777,10 @@ def chat():
         })
 
     answer = get_answer(question)
-    return jsonify({"answer": answer, "images": []})
+    result = {"answer": answer, "images": []}
+    if is_map_request(question):
+        result["map"] = COLLEGE_MAP
+    return jsonify(result)
 
 
 # Feedback endpoint (secure server-to-server dispatch, email hidden from browser)
@@ -764,16 +791,23 @@ def feedback():
         return jsonify({"error": "Invalid JSON format"}), 400
 
     rating = payload.get("rating")
-    message = (payload.get("message") or "").strip()
-    category = (payload.get("category") or "General").strip()
-    name = (payload.get("name") or "Anonymous").strip()
+    message = payload.get("message", "")
+    category = payload.get("category", "General")
+    name = payload.get("name", "Anonymous")
 
-    if not isinstance(rating, int) or rating < 1 or rating > 5:
+    if type(rating) is not int or rating < 1 or rating > 5:
         return jsonify({"error": "Please provide a rating between 1 and 5"}), 400
-    if not message:
+    if not isinstance(message, str) or not message.strip():
         return jsonify({"error": "Please enter your feedback message"}), 400
+    if not isinstance(category, str) or not isinstance(name, str):
+        return jsonify({"error": "Feedback details must be text"}), 400
 
-    dest_email = "sp7153889@gmail.com"
+    dest_email = os.environ.get("FEEDBACK_EMAIL", "").strip()
+    if not dest_email:
+        return jsonify({
+            "error": "Feedback email delivery is not configured."
+        }), 503
+
     try:
         import urllib.request
         import json as py_json
@@ -793,9 +827,24 @@ def feedback():
                 "User-Agent": "SEACET-Chatbot/1.0"
             }
         )
-        urllib.request.urlopen(req, timeout=5)
-    except Exception as e:
-        app.logger.warning(f"Feedback email dispatch logged: {e}")
+        with urllib.request.urlopen(req, timeout=8) as email_response:
+            email_result = py_json.loads(
+                email_response.read().decode("utf-8")
+            )
+    except (OSError, ValueError) as error:
+        app.logger.error("Feedback email dispatch failed: %s", error)
+        return jsonify({
+            "error": "Feedback could not be emailed. Please try again later."
+        }), 502
+
+    if (
+        not isinstance(email_result, dict)
+        or email_result.get("success") not in (True, "true")
+    ):
+        app.logger.error("Feedback email provider rejected the submission.")
+        return jsonify({
+            "error": "Feedback could not be emailed. Please try again later."
+        }), 502
 
     return jsonify({
         "status": "success",

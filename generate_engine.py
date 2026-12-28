@@ -31,6 +31,7 @@ template = """/* S.E.A College Assistant Engine - Client-side & Serverless 24/7 
     var COURSE_TERMS = new Set(['aiml', 'aids', 'branch', 'branche', 'course', 'cse', 'department', 'program']);
     var IMAGE_REQUEST_PATTERN = /\\b(?:images?|photos?|pictures?|gallery)\\b/i;
     var DEEP_QUERY_PATTERN = /\\b(?:deep|deeply|detail|detailed|details|elaborate|explain|complete|full|everything|in-depth|more)\\b/i;
+    var MAP_REQUEST_PATTERN = /\\b(?:maps?|directions?|navigate|location|address|where\\s+(?:is|are)\\s+(?:the\\s+)?(?:college|seacet)|how\\s+(?:to\\s+reach|do\\s+i\\s+get\\s+to)\\s+(?:the\\s+)?(?:college|seacet|campus))\\b/i;
     var POSITIVE_COLLEGE_QUERY_PATTERN = /\\b(?:how\\s+(?:is|are)\\s+(?:the\\s+)?(?:college|seacet|s\\.e\\.a)(?:\\s+(?:doing|good|great|overall|environment))?|is\\s+(?:the\\s+)?(?:college|seacet)\\s+(?:good|great|bad)|(?:good|great)\\s+(?:college|choice)|college\\s+(?:life|experience|quality|environment|review)|(?:overall|general)\\s+(?:college|impression)|tell\\s+me\\s+about\\s+(?:the\\s+)?college|describe\\s+(?:the\\s+)?college|what\\s+is\\s+(?:the\\s+)?college\\s+like)\\b/i;
     var RAGGING_QUERY_PATTERN = /\\b(?:anti[\\s-]?ragging|ragging|ragged|bullying)\\b/i;
 
@@ -91,6 +92,11 @@ template = """/* S.E.A College Assistant Engine - Client-side & Serverless 24/7 
             caption: 'College event',
             alt: 'A college event on campus'
         }
+    };
+
+    var COLLEGE_MAP = {
+        url: 'https://www.google.com/maps/search/?api=1&query=S.E.A+College+of+Engineering+and+Technology%2C+Ayyappa+Nagar%2C+Devasandra+Main+Road%2C+K.R.+Puram%2C+Bengaluru+560049',
+        address: 'Ayyappa Nagar, Devasandra Main Road, K.R. Puram, Bengaluru - 560049'
     };
 
     var FAQS = __FAQS_JSON__;
@@ -184,6 +190,10 @@ template = """/* S.E.A College Assistant Engine - Client-side & Serverless 24/7 
         return IMAGE_REQUEST_PATTERN.test(question);
     }
 
+    function isMapRequest(question) {
+        return MAP_REQUEST_PATTERN.test(question || '');
+    }
+
     function getCollegeImages(question) {
         var words = normalizeWords(question);
         var selected;
@@ -229,6 +239,11 @@ template = """/* S.E.A College Assistant Engine - Client-side & Serverless 24/7 
     }
 
     function getAnswer(question) {
+        if (isMapRequest(question)) {
+            return "S.E.A College of Engineering and Technology is at " +
+                COLLEGE_MAP.address + ".";
+        }
+
         var isDeep = isDeepRequest(question);
         var words = normalizeWords(question);
         if (words.size === 0) {
@@ -320,18 +335,24 @@ template = """/* S.E.A College Assistant Engine - Client-side & Serverless 24/7 
             };
         }
         var answer = getAnswer(question);
-        return {
+        var result = {
             answer: answer,
             images: []
         };
+        if (isMapRequest(question)) {
+            result.map = COLLEGE_MAP;
+        }
+        return result;
     }
 
     return {
         STOP_WORDS: STOP_WORDS,
         FAQS: FAQS,
         COLLEGE_IMAGES: COLLEGE_IMAGES,
+        COLLEGE_MAP: COLLEGE_MAP,
         normalizeWords: normalizeWords,
         isImageRequest: isImageRequest,
+        isMapRequest: isMapRequest,
         isDeepRequest: isDeepRequest,
         getCollegeImages: getCollegeImages,
         getAnswer: getAnswer,

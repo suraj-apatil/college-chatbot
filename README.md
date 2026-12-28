@@ -7,9 +7,9 @@ An official, responsive AI assistant for **S.E.A College of Engineering and Tech
 ## 🌟 Key Features
 
 - **Concise & In-Depth Responses**: Provides quick, concise 1-2 sentence answers by default so clients get fast information immediately. If a client asks "in deep", "in detail", or "deeply", the assistant automatically provides the complete, extensive information.
-- **Corner Feedback & 5-Star Rating**: A floating feedback button in the corner opens an interactive modal with a 1-to-5 star rating and feedback message. Submissions are delivered directly to your email (`sp7153889@gmail.com`) via server-to-server dispatch.
+- **Feedback & 5-Star Rating**: A feedback button opens an interactive modal with a 1-to-5 star rating and comment. Submissions are sent server-to-server to the inbox configured in `FEEDBACK_EMAIL`; the recipient address is not included in the public source.
 - **100% Email Privacy**: The recipient email is never exposed in client-side HTML, CSS, JavaScript, or browser network logs. All dispatches occur on the secure backend/serverless side.
-- **24/7 Always-Online Availability**: Deploys directly to Netlify without requiring a persistent computer running or a sleeping container. Powered by Netlify Serverless Functions (`netlify/functions/chat.js` and `netlify/functions/feedback.js`) combined with an instant client-side offline fallback engine. Zero cold starts, 0ms latency fallback, 99.99% uptime.
+- **Netlify Deployment**: Uses Netlify Functions and a client-side offline fallback engine, so no personal computer needs to remain running. Availability and function limits depend on the Netlify account and plan.
 - **Android App & PWA Experience**: Features a Web App Manifest (`manifest.json`) and Service Worker (`sw.js`). Android and desktop users can tap **"Install App"** or **"Add to Home Screen"** to run the assistant full-screen as a standalone native-like mobile app.
 - **Cross-Browser Responsive Design**:
   - Virtual keyboard awareness (`interactive-widget=resizes-content`) so input fields and latest messages stay fully visible when typing on Android phones.
@@ -20,13 +20,13 @@ An official, responsive AI assistant for **S.E.A College of Engineering and Tech
   - Natural Indian English speech recognition on supported browsers (Android Chrome, Edge, Safari, Samsung Internet).
   - Clear, accessible hints for browsers without native Web Speech (Firefox).
   - Voice replies spoken aloud with native voice engine selection and user gesture priming.
-- **College Knowledge Base & Photo Gallery**: Covers verified SEACET programs, approved intakes, leadership, facilities, admissions, and campus photos. Fee answers distinguish published guidance from unavailable current amounts, and faculty answers distinguish the SEA Group-wide count from SEACET-only staffing figures.
+- **College Knowledge Base, Map & Photo Gallery**: Covers SEACET programs, approved intakes, leadership, facilities, admissions and campus photos. Location questions include the campus address and an Open in Google Maps card. Fee answers distinguish published guidance from unavailable current amounts, and faculty answers distinguish the SEA Group-wide count from SEACET-only staffing figures.
 
 ---
 
 ## 🚀 24/7 Deployment on Netlify (Quick Start)
 
-Deploying to Netlify requires **zero server configuration** and is completely free:
+Deploying to Netlify requires no always-on server:
 
 1. **Push to GitHub**:
    Push this project repository to your GitHub account:
@@ -47,18 +47,25 @@ Deploying to Netlify requires **zero server configuration** and is completely fr
      - **Functions directory**: `netlify/functions`
    - Click **"Deploy site"**.
 
-3. **Always Online 24/7**:
+3. **Configure feedback delivery**:
+   - In Netlify, open **Site configuration** &rarr; **Environment variables** and add `FEEDBACK_EMAIL` with the inbox that should receive feedback.
+   - Trigger a new deployment after saving the variable.
+   - Feedback is reported as successful only when the email provider accepts the submission. If delivery is not configured or the provider reports an error, the form displays an error instead.
+   - The first submission may require activating the inbox through FormSubmit's confirmation email.
+
+4. **Availability**:
    - The site deploys with Netlify Serverless Functions handling `/chat` and `/feedback`.
-   - Even if network connectivity fluctuates on mobile, the built-in client engine ensures conversations are never dropped.
-   - Your site URL (e.g. `https://your-site.netlify.app`) stays online 24/7 at no cost without your PC running.
+   - The client-side chat engine can answer supported questions when the network is unavailable; feedback requires a working connection and configured email delivery.
+   - Your site URL (e.g. `https://your-site.netlify.app`) does not depend on your PC running.
 
 ---
 
 ## 💬 Feedback & Email Notifications
 
 - Users can tap the floating **"⭐ Feedback"** button in the corner to submit a rating (1 to 5 stars) and a comment.
-- When submitted, the feedback is securely forwarded by the serverless backend to `sp7153889@gmail.com`.
-- **Note on First Submission**: On the very first feedback received, FormSubmit sends a one-time activation confirmation email to `sp7153889@gmail.com`. Once you click "Activate" in that email, all future feedback submissions arrive in your inbox automatically.
+- Set the Netlify environment variable `FEEDBACK_EMAIL` to the desired recipient address. Do not put that address in client-side code or commit it to the repository.
+- **Note on First Submission**: FormSubmit may send a one-time activation confirmation email to the configured inbox. Complete that activation before expecting future submissions to be delivered.
+- The form displays a success message only after the backend confirms that FormSubmit accepted the submission; configuration and provider failures are shown to the user.
 
 ---
 

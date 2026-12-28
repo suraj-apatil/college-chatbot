@@ -1,7 +1,6 @@
 /**
  * Netlify Serverless Function for S.E.A College Assistant Feedback
- * Delivers user feedback and ratings securely to sp7153889@gmail.com.
- * The destination email is completely hidden from the client browser.
+ * Delivers feedback to the server-configured email destination.
  */
 
 const CORS_HEADERS = {
@@ -11,7 +10,17 @@ const CORS_HEADERS = {
     "Content-Type": "application/json"
 };
 
-const DEST_EMAIL = "sp7153889@gmail.com";
+const DEST_EMAIL = (process.env.FEEDBACK_EMAIL || "").trim();
+
+function emailDispatchError() {
+    return {
+        statusCode: 502,
+        headers: CORS_HEADERS,
+        body: JSON.stringify({
+            error: "Feedback could not be emailed. Please try again later."
+        })
+    };
+}
 
 exports.handler = async function (event) {
     if (event.httpMethod === "OPTIONS") {
@@ -41,12 +50,20 @@ exports.handler = async function (event) {
         };
     }
 
-    const rating = parseInt(payload.rating, 10);
+    if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
+        return {
+            statusCode: 400,
+            headers: CORS_HEADERS,
+            body: JSON.stringify({ error: "Invalid feedback data" })
+        };
+    }
+
+    const rating = Number(payload.rating);
     const message = typeof payload.message === "string" ? payload.message.trim() : "";
     const category = typeof payload.category === "string" ? payload.category.trim() : "General";
     const name = typeof payload.name === "string" ? payload.name.trim() : "Anonymous";
 
-    if (isNaN(rating) || rating < 1 || rating > 5) {
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
         return {
             statusCode: 400,
             headers: CORS_HEADERS,
@@ -62,7 +79,17 @@ exports.handler = async function (event) {
         };
     }
 
-    // Server-to-server dispatch to FormSubmit
+    if (!DEST_EMAIL) {
+        return {
+            statusCode: 503,
+            headers: CORS_HEADERS,
+            body: JSON.stringify({
+                error: "Feedback email delivery is not configured."
+            })
+        };
+    }
+
+    let response;
     try {
         const emailPayload = {
             _subject: `New SEACET Chatbot Feedback (Rating: ${rating}/5)`,
@@ -73,7 +100,7 @@ exports.handler = async function (event) {
             Timestamp: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
         };
 
-        await fetch(`https://formsubmit.co/ajax/${DEST_EMAIL}`, {
+        response = await fetch(`https://formsubmit.co/ajax/${DEST_EMAIL}`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -83,7 +110,30 @@ exports.handler = async function (event) {
             body: JSON.stringify(emailPayload)
         });
     } catch (err) {
-        console.error("Error dispatching feedback email:", err);
+        console.error("Feedback email dispatch failed:", err);
+        return emailDispatchError();
+    }
+
+    if (!response.ok) {
+        console.error("Feedback email provider returned status:", response.status);
+        return emailDispatchError();
+    }
+
+    let dispatchResult;
+    try {
+        dispatchResult = await response.json();
+    } catch (err) {
+        console.error("Feedback email provider returned invalid JSON:", err);
+        return emailDispatchError();
+    }
+
+    if (
+        dispatchResult === null ||
+        typeof dispatchResult !== "object" ||
+        (dispatchResult.success !== true && dispatchResult.success !== "true")
+    ) {
+        console.error("Feedback email provider rejected the submission.");
+        return emailDispatchError();
     }
 
     return {
