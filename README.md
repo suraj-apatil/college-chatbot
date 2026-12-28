@@ -20,7 +20,7 @@ An official, responsive AI assistant for **S.E.A College of Engineering and Tech
   - Natural Indian English speech recognition on supported browsers (Android Chrome, Edge, Safari, Samsung Internet).
   - Clear, accessible hints for browsers without native Web Speech (Firefox).
   - Voice replies spoken aloud with native voice engine selection and user gesture priming.
-- **College Knowledge Base & Photo Gallery**: Contains verified SEACET information covering programs, intakes, leadership, hostels, transport, sports, admissions, and campus photo galleries.
+- **College Knowledge Base & Photo Gallery**: Covers verified SEACET programs, approved intakes, leadership, facilities, admissions, and campus photos. Fee answers distinguish published guidance from unavailable current amounts, and faculty answers distinguish the SEA Group-wide count from SEACET-only staffing figures.
 
 ---
 

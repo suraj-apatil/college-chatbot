@@ -93,8 +93,8 @@
   },
   {
     "keywords": "fees fee structure payment",
-    "answer": "The official SEACET website does not publish a current fee schedule. Current fee amounts were not available in the college information checked. Please contact admissions at +91 7353945999 or 080 25613418 for the latest tuition, university and quota-wise fee details.",
-    "short_answer": "The official SEACET website does not publish a current fee schedule. Current fee amounts were not available in the college information checked. Please contact admissions at +91 7353945999 or 080 25613418 for the latest tuition, university and quota-wise fee details."
+    "answer": "The current fee amount is not published in the official SEACET fee information available. The AICTE mandatory-disclosure document refers to fees approved by the State Fee Committee but does not state a current rupee amount. Admissions are listed through CET, COMED-K, PGCET, GATE, KMAT and management quota; confirm the fee for your course and admission route with admissions at +91 7353945999 or 080 25613418.",
+    "short_answer": "A current SEACET fee amount is not listed in the published information. Confirm your course and admission route with admissions at +91 7353945999 or 080 25613418."
   },
   {
     "keywords": "timings time hours",
@@ -133,8 +133,8 @@
   },
   {
     "keywords": "faculty teachers staff",
-    "answer": "The college has good faculty members to support students in their studies.",
-    "short_answer": "The college has good faculty members to support students in their studies across all departments."
+    "answer": "The S.E.A Group of Institutions' admissions page advertises 600+ experienced faculty across the group. This is a group-wide figure, not a current headcount for S.E.A College of Engineering and Technology alone; a SEACET-only total is not published in the official information checked. For college-specific staffing details, contact +91 7353945999.",
+    "short_answer": "The S.E.A Group advertises 600+ faculty group-wide; a current SEACET-only faculty count is not published. Call +91 7353945999 for college-specific details."
   },
   {
     "keywords": "placement placements career jobs",
@@ -183,8 +183,8 @@
   },
   {
     "keywords": "fee fees tuition payment",
-    "answer": "Current fee amounts were not available in the college information checked. Please contact the college for the latest fee structure at +91 7353945999 or 080 25613418.",
-    "short_answer": "The official website does not publish a current fee schedule. Current fee amounts were not available in the college information checked. Please contact admissions at +91 7353945999 or 080 25613418."
+    "answer": "The current fee amount is not published in the official SEACET fee information available. The AICTE mandatory-disclosure document refers to fees approved by the State Fee Committee but does not state a current rupee amount. Admissions are listed through CET, COMED-K, PGCET, GATE, KMAT and management quota; confirm the fee for your course and admission route with admissions at +91 7353945999 or 080 25613418.",
+    "short_answer": "A current SEACET fee amount is not listed in the published information. Confirm your course and admission route with admissions at +91 7353945999 or 080 25613418."
   },
   {
     "keywords": "timing timings time hours schedule",
@@ -223,8 +223,8 @@
   },
   {
     "keywords": "approved intake seats annual students cse ise ece mechanical civil aiml aids iot mba mtech",
-    "answer": "The college lists annual approved intakes as: CSE 120, ISE 60, ECE 60, Mechanical 30, Civil 30, AIML 60, CSE (IoT/Cyber Security/Blockchain) 60, AI and Data Science 60, Agricultural Engineering 30, MBA 60, M.Tech CSE 9, and M.Tech VLSI/Embedded Systems 18.",
-    "short_answer": "Approved annual intake: CSE 120, ISE 60, ECE 60, AIML 60, AI&DS 60, CSE (IoT/Cyber) 60, Mechanical 30, Civil 30, Agricultural 30, MBA 60, and M.Tech 27 seats."
+    "answer": "SEACET's listed approved intake is 567 students per year: CSE 120, ISE 60, ECE 60, Mechanical 30, Civil 30, AIML 60, CSE (IoT/Cyber Security/Blockchain) 60, AI and Data Science 60, Agricultural Engineering 30, MBA 60, M.Tech CSE 9, and M.Tech VLSI/Embedded Systems 18.",
+    "short_answer": "SEACET's approved intake is 567 students per year across its listed B.E., M.Tech and MBA programs."
   },
   {
     "keywords": "principal head principal doctor yogesh narayana",

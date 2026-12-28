@@ -36,8 +36,8 @@ data = [
      "SEACET lists a B.E. program in Agricultural Engineering with an approved annual intake of 30 students. Details: https://seacet.edu.in/agricultural-engineering.html"),
 
     ("approved intake seats annual students cse ise ece mechanical civil aiml aids iot mba mtech",
-     "The college lists annual approved intakes as: CSE 120, ISE 60, ECE 60, Mechanical 30, Civil 30, AIML 60, CSE (IoT/Cyber Security/Blockchain) 60, AI and Data Science 60, Agricultural Engineering 30, MBA 60, M.Tech CSE 9, and M.Tech VLSI/Embedded Systems 18.",
-     "Approved annual intake: CSE 120, ISE 60, ECE 60, AIML 60, AI&DS 60, CSE (IoT/Cyber) 60, Mechanical 30, Civil 30, Agricultural 30, MBA 60, and M.Tech 27 seats."),
+     "SEACET's listed approved intake is 567 students per year: CSE 120, ISE 60, ECE 60, Mechanical 30, Civil 30, AIML 60, CSE (IoT/Cyber Security/Blockchain) 60, AI and Data Science 60, Agricultural Engineering 30, MBA 60, M.Tech CSE 9, and M.Tech VLSI/Embedded Systems 18.",
+     "SEACET's approved intake is 567 students per year across its listed B.E., M.Tech and MBA programs."),
 
     ("principal head principal doctor yogesh narayana",
      "The governing-council page currently lists Dr Yogesh G.S as Principal and Member Secretary. Some older homepage, alumni and event pages still show Dr B. Venkata Narayana as Principal. Because the website contains conflicting records, please confirm the current principal through the college office: +91 7353945999.",
@@ -84,8 +84,8 @@ data = [
      "Campus facilities include classrooms with smart boards, well-maintained laboratories, sports grounds, a large canteen, seating areas, and greenery. (Ask in deep for details.)"),
 
     ("faculty teachers staff",
-     "The college has good faculty members to support students in their studies.",
-     "The college has good faculty members to support students in their studies across all departments."),
+     "The S.E.A Group of Institutions' admissions page advertises 600+ experienced faculty across the group. This is a group-wide figure, not a current headcount for S.E.A College of Engineering and Technology alone; a SEACET-only total is not published in the official information checked. For college-specific staffing details, contact +91 7353945999.",
+     "The S.E.A Group advertises 600+ faculty group-wide; a current SEACET-only faculty count is not published. Call +91 7353945999 for college-specific details."),
 
     ("placement placements career jobs",
      "The college website describes its placement support and placement track record. For current placement statistics, recruiters or placement contacts, please ask the college directly: +91 7353945999 or 080 25613418.",
@@ -124,8 +124,8 @@ data = [
      "Dr Usha Desai is listed as Dean R&D and SIH SPOC. Enquiries: research.cell@seaedu.ac.in or +91 9738923463."),
 
     ("fee fees tuition payment",
-     "Current fee amounts were not available in the college information checked. Please contact the college for the latest fee structure at +91 7353945999 or 080 25613418.",
-     "The official website does not publish a current fee schedule. Current fee amounts were not available in the college information checked. Please contact admissions at +91 7353945999 or 080 25613418."),
+     "The current fee amount is not published in the official SEACET fee information available. The AICTE mandatory-disclosure document refers to fees approved by the State Fee Committee but does not state a current rupee amount. Admissions are listed through CET, COMED-K, PGCET, GATE, KMAT and management quota; confirm the fee for your course and admission route with admissions at +91 7353945999 or 080 25613418.",
+     "A current SEACET fee amount is not listed in the published information. Confirm your course and admission route with admissions at +91 7353945999 or 080 25613418."),
 
     ("timing timings time hours schedule",
      "Current college timings were not listed in the college information checked. Please confirm the schedule by calling +91 7353945999 or 080 25613418.",
@@ -157,8 +157,8 @@ legacy_answers = [
      "The college website currently announces admissions for the 2026-27 batch. For eligibility, application steps and current seat availability, contact +91 7353945999 or 080 25613418, or visit https://seacet.edu.in.",
      "The college website currently announces admissions for the 2026-27 batch. For eligibility, application steps and current seat availability, contact +91 7353945999 or 080 25613418, or visit https://seacet.edu.in."),
     ("fees fee structure payment",
-     "The official SEACET website does not publish a current fee schedule. Current fee amounts were not available in the college information checked. Please contact admissions at +91 7353945999 or 080 25613418 for the latest tuition, university and quota-wise fee details.",
-     "The official SEACET website does not publish a current fee schedule. Current fee amounts were not available in the college information checked. Please contact admissions at +91 7353945999 or 080 25613418 for the latest tuition, university and quota-wise fee details."),
+     "The current fee amount is not published in the official SEACET fee information available. The AICTE mandatory-disclosure document refers to fees approved by the State Fee Committee but does not state a current rupee amount. Admissions are listed through CET, COMED-K, PGCET, GATE, KMAT and management quota; confirm the fee for your course and admission route with admissions at +91 7353945999 or 080 25613418.",
+     "A current SEACET fee amount is not listed in the published information. Confirm your course and admission route with admissions at +91 7353945999 or 080 25613418."),
     ("timings time hours",
      "No general college office or class timetable is published on the official SEACET website. Please confirm the current schedule by calling +91 7353945999 or 080 25613418.",
      "No general college office or class timetable is published on the official SEACET website. Current college timings were not listed in the college information checked. Please confirm the current schedule by calling +91 7353945999 or 080 25613418."),

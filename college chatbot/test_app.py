@@ -64,8 +64,21 @@ class CollegeAssistantTests(unittest.TestCase):
     def test_question_about_fees_and_timings_returns_both_answers(self):
         answer = get_answer("What are the fees and timings?")
 
-        self.assertIn("Current fees aren't available", answer)
+        self.assertIn("current SEACET fee amount is not listed", answer)
+        self.assertIn("course and admission route", answer)
         self.assertIn("College hours aren't listed", answer)
+
+    def test_fee_faculty_and_approved_intake_facts_are_answered_with_scope(self):
+        fee_answer = get_answer("What is the current fee structure for CSE in detail?")
+        self.assertIn("does not state a current rupee amount", fee_answer)
+        self.assertIn("+91 7353945999", fee_answer)
+
+        faculty_answer = get_answer("How many total faculty members does SEACET have?")
+        self.assertIn("600+", faculty_answer)
+        self.assertIn("group-wide", faculty_answer)
+
+        intake_answer = get_answer("What is the total approved intake?")
+        self.assertIn("567 students per year", intake_answer)
 
     def test_comparison_question_does_not_claim_a_best_department(self):
         answer = get_answer("Which is the best department?")
